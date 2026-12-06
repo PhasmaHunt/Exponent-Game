@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Exponent Game</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/seedrandom/3.0.5/seedrandom.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #seed {
+            flex: 1 1 200px;
+            min-width: 150px;
+            padding: 6px 10px;
+            font-size: 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        #seed:focus {
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+        }
+
+        .input-group>button {
+            padding: 6px 20px;
+            font-size: 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #f6f8fa, #eaeef2);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .input-group>button:hover {
+            background: linear-gradient(180deg, #eaeef2, #dde3e9);
+            border-color: #afb8c1;
+        }
+
+        /* test 开关卡片 */
+        .mode-card {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #ffffff, #f6f8fa);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #24292f;
+            box-shadow: 0 1px 0 rgba(27, 31, 36, 0.04);
+        }
+
+        .mode-card:hover {
+            background: linear-gradient(180deg, #f6f8fa, #eef1f4);
+            border-color: #afb8c1;
+        }
+
+        .mode-card input[type="checkbox"] {
+            margin: 0 8px 0 0;
+            cursor: pointer;
+            accent-color: #0969da;
+        }
+
+        .mode-card.checked {
+            border-color: #0969da;
+            background: linear-gradient(180deg, #ddf4ff, #b6e3ff);
+            color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .question {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .question input[type="text"] {
+            padding: 5px 8px;
+            font-size: 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            width: 180px;
+        }
+
+        .question input[type="text"]:focus {
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+        }
+
+        .question button {
+            padding: 5px 16px;
+            font-size: 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 5px;
+            background: linear-gradient(180deg, #f6f8fa, #eaeef2);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-left: 6px;
+        }
+
+        .question button:hover {
+            background: linear-gradient(180deg, #eaeef2, #dde3e9);
+            border-color: #afb8c1;
+        }
+
+        .gold {
+            background: linear-gradient(90deg, #FFD700 30%, #ffec8a 50%, #FFD700 70%);
+            background-size: 200% 200%;
+            animation: shine 2.5s linear infinite;
+            color: #ffffff;
+            border: 1px solid #FFD700;
+            position: relative;
+        }
+
+        @keyframes text-color {
+            0% {
+                color: #FF3366;
+            }
+
+            20% {
+                color: #9C27B0;
+            }
+
+            40% {
+                color: #2196F3;
+            }
+
+            60% {
+                color: #00BCD4;
+            }
+
+            80% {
+                color: #FF5722;
+            }
+
+            100% {
+                color: #FF3366;
+            }
+        }
+
+        .gold * {
+            animation: text-color 1.2s linear infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: -100% 50%;
+            }
+        }
+
+        .correct {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .close {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .wrong {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .completely-wrong {
+            background: #000000;
+            color: #FFFFFF;
+        }
+
+        .problem {
+            font-weight: bold;
+            margin: 5px 0;
+            color: inherit;
+        }
+
+        .answer-line {
+            white-space: nowrap;
+            overflow-x: auto;
+            padding: 8px 0;
+        }
+
+        .answer-line span {
+            margin-right: 20px;
+            display: inline-block;
+        }
+
+        #result {
+            color: #666;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        #ranking li {
+            margin: 5px 0;
+            padding: 3px;
+            background: #f5f5f5;
+        }
+
+        button {
+            padding: 5px 15px;
+            cursor: pointer;
+        }
+
+        input[type="number"] {
+            padding: 5px;
+            width: 120px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Exponent Game</h1>
+    <div class="input-group">
+        <label class="mode-card" id="modeCard">
+            <input type="checkbox" id="testMode" checked>
+            <span>test</span>
+        </label>
+        <input type="text" id="seed" placeholder="输入种子">
+        <button onclick="startTest()">开始</button>
+    </div>
+    <div id="questions"></div>
+    <div id="result"></div>
+    <div id="ranking"></div>
+
+    <script>
+        function showRanking() {
+            const list = JSON.parse(localStorage.getItem('ranking') || '[]');
+            let html = '<h3>🏆 排行榜</h3><ol>';
+            list.slice(0, 10).forEach(item => {
+                const dt = new Date(item.date);
+                const dateStr = `${dt.getFullYear().toString().slice(-2)}/${(dt.getMonth() + 1).toString().padStart(2, '0')}/${dt.getDate().toString().padStart(2, '0')} ${dt.getHours().toString().padStart(2, '0')}:${dt.getMinutes().toString().padStart(2, '0')}`;
+                html += `<li>[${dateStr}] ${item.name} - ${item.score.toFixed(2)}分 (${item.time}s)</li>`;
+            });
+            document.getElementById('ranking').innerHTML = html + '</ol>';
+        }
+        showRanking();
+
+        const modeCard = document.getElementById('modeCard');
+        const modeCb = document.getElementById('testMode');
+        function syncModeCard() { modeCard.classList.toggle('checked', modeCb.checked); }
+        modeCb.addEventListener('change', syncModeCard);
+        syncModeCard();
+
+        async function startTest() {
+            let seedInput = document.getElementById('seed').value.trim();
+            const isTestMode = modeCb.checked;
+
+            document.querySelector('.input-group').style.display = 'none';
+            document.getElementById('questions').innerHTML = '';
+
+            if (!seedInput) {
+                seedInput = Math.random().toString(36).substring(2, 10);
+                document.getElementById('seed').value = seedInput;
+            }
+
+            Math.seedrandom(seedInput);
+
+            if (isTestMode) {
+                totalQuestions = Array.from({ length: 10 }, generateQuestion);
+                timeLimit = totalQuestions.reduce((sum, q) => {
+                    const digits = Math.floor(Math.log10(q.ans)) + 1;
+                    return sum + 7 * digits;
+                }, 0);
+                testStartTime = Date.now();
+                currentQuestion = 0;
+                totalScore = 0;
+                updateTimer();
+                askNextQuestion();
+            } else {
+                let practiceCount = 0;
+                while (true) {
+                    practiceCount++;
+                    const q = generateQuestion();
+                    const userAns = await askQuestion(q, practiceCount);
+                    showFeedback(q, userAns, null, null, practiceCount);
+                }
+            }
+        }
+
+        function generateQuestion() {
+            const logMin = Math.log10(2);
+            const logMax = 1;
+            const targetLog = Math.pow(10, logMin + Math.random() * (logMax - logMin));
+
+            let a, b, ans;
+            do {
+                a = Math.random() * 8 + 2;
+                b = targetLog / Math.log10(a);
+                a = Math.round(a * 100) / 100;
+                b = Math.round(b * 100) / 100;
+                ans = Math.round(Math.pow(a, b) * 10) / 10;
+            } while (b < 1 || ans <= 100 || ans >= 1e10);
+            return { a, b, ans };
+        }
+
+        function calculateScore(input, answer) {
+            const accuracy = Math.max(0, 1 - Math.abs(input / answer - 1));
+            const intStr = Math.floor(answer).toString();
+            let multiplier = 1;
+            if (intStr.length >= 9) multiplier = 1.03;
+            else if (intStr.length >= 7) multiplier = 1.02;
+            else if (intStr.length >= 3) multiplier = 1.01;
+            return Math.min(Math.max(accuracy * multiplier, 0.5), 1);
+        }
+
+        let testStartTime, totalQuestions = [], currentQuestion = 0, totalScore = 0, timeLimit, timerId;
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - testStartTime) / 1000);
+            const remaining = Math.max(0, timeLimit - elapsed);
+            document.getElementById('result').textContent = `⏳ 剩余时间：${remaining}s`;
+            return remaining > 0;
+        }
+
+        async function askNextQuestion() {
+            if (currentQuestion >= totalQuestions.length || !updateTimer()) {
+                endTest();
+                return;
+            }
+
+            const q = totalQuestions[currentQuestion];
+            const startTime = Date.now();
+
+            timerId = setInterval(() => {
+                if (!updateTimer()) {
+                    clearInterval(timerId);
+                    endTest();
+                }
+            }, 200);
+
+            const userAns = await askQuestion(q, currentQuestion + 1);
+            clearInterval(timerId);
+
+            const timeUsed = (Date.now() - startTime) / 1000;
+            const score = Math.pow(calculateScore(userAns, q.ans), 2);
+            totalScore += score;
+
+            showFeedback(q, userAns, score, timeUsed, currentQuestion + 1);
+            currentQuestion++;
+            askNextQuestion();
+        }
+
+        function askQuestion(q, questionNum) {
+            return new Promise(resolve => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.innerHTML = `
+                    <div class="problem">${questionNum}. ${q.a.toFixed(2)}<sup>${q.b.toFixed(2)}</sup> =</div>
+                    <div>
+                        <input type="text" placeholder="输入答案">
+                        <button>提交</button>
+                    </div>
+                `;
+
+                const input = div.querySelector('input');
+                const btn = div.querySelector('button');
+                input.focus();
+
+                btn.onclick = () => {
+                    resolve(parseFloat(input.value) || 0);
+                    div.remove();
+                };
+
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation(); // 修复：阻止回车事件冒泡到 document
+                        btn.click();
+                    }
+                });
+
+                document.getElementById('questions').appendChild(div);
+            });
+        }
+
+        function showFeedback(q, userAns, score, timeUsed, questionNum) {
+            const accuracy = Math.max(0, 1 - Math.abs(userAns / q.ans - 1));
+            let className = '';
+
+            if (accuracy >= 0.99) className = 'gold';
+            else if (accuracy >= 0.9) className = 'correct';
+            else if (accuracy >= 0.8) className = 'close';
+            else if (accuracy >= 0.5) className = 'wrong';
+            else className = 'completely-wrong';
+
+            const div = document.createElement('div');
+            div.className = `question ${className}`;
+
+            div.innerHTML = `
+                <div class="answer-line">
+                    <span class="problem">${questionNum}. ${q.a.toFixed(2)}<sup>${q.b.toFixed(2)}</sup>=${userAns}</span>
+                    <span>答案：${q.ans.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, "")}</span>
+                    <span style="color:inherit">准确率：${(accuracy * 100).toFixed(1)}%</span>
+                    ${score ? `<span>得分：${score.toFixed(3)}</span>` : ''}
+                    ${timeUsed ? `<span style="color:inherit">耗时 ${timeUsed.toFixed(1)}s</span>` : ''}
+                </div>
+            `;
+
+            document.getElementById('questions').appendChild(div);
+        }
+
+        function endTest() {
+            const totalTime = ((Date.now() - testStartTime) / 1000).toFixed(1);
+            const finalScore = (totalScore * 10).toFixed(2);
+
+            const name = prompt(`🏁时间到！\n得分：${finalScore}\n用时：${totalTime}秒\n请输入昵称：`);
+            if (name) {
+                const record = {
+                    date: new Date().toISOString(),
+                    name: name,
+                    score: parseFloat(finalScore),
+                    time: parseFloat(totalTime)
+                };
+                const ranking = JSON.parse(localStorage.getItem('ranking') || '[]');
+                ranking.push(record);
+                ranking.sort((a, b) => b.score - a.score);
+                localStorage.setItem('ranking', JSON.stringify(ranking));
+                showRanking();
+            }
+            document.querySelector('.input-group').style.display = 'flex';
+        }
+
+        // 种子框 Enter = 点击“开始”
+        document.getElementById('seed').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation(); // 修复：阻止回车冒泡
+                startTest();
+            }
+        });
+
+        // 全局按键兜底
+        function getActiveInput() {
+            const answerInput = document.querySelector('#questions input:not([disabled])');
+            if (answerInput && answerInput.offsetParent !== null) return answerInput;
+            const seed = document.getElementById('seed');
+            if (seed && seed.offsetParent !== null) return seed;
+            return null;
+        }
+
+        document.addEventListener('keydown', e => {
+            // 修复：如果事件源或者当前焦点依然是 input，直接跳过，避免处理已经被删除的旧输入框事件
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+            if (active && active.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const target = getActiveInput();
+            if (!target) return;
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const container = target.closest('.input-group') || target.closest('.question') || target.parentElement;
+                const btn = container && container.querySelector('button');
+                if (btn) btn.click();
+                return;
+            }
+
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                target.focus();
+                target.value = target.value.slice(0, -1);
+                return;
+            }
+
+            if (e.key.length === 1) {
+                e.preventDefault();
+                target.focus();
+                target.value += e.key;
+                try { target.setSelectionRange(target.value.length, target.value.length); } catch (_) { }
+            }
+        });
+    </script>
+</body>
+
+</html>
