@@ -1,127 +1,288 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>Exponent Game</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/seedrandom/3.0.5/seedrandom.min.js"></script>
+    <meta name="description" content="A daily exponent test.">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
+        /* ---------- tokens ---------- */
+        :root {
+            --bg: #ffffff;
+            --fg: #1f2328;
+            --muted: #6e7781;
+            --line: #d0d7de;
+            --panel: #f6f8fa;
+            --flat: #f6f8fa;
+            --flat-hover: #eaeef2;
+            --input-bg: #ffffff;
+            --accent: #0969da;
+            --focus: rgba(9, 105, 218, .15);
+            --seg-active: #2da44e;
+            --seg-active-fg: #ffffff;
+            --start-bg: #24292f;
+            --start-fg: #ffffff;
+            --start-hover: #32383f;
         }
 
-        .input-group {
-            margin: 20px 0;
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --fg: #e6edf3;
+            --muted: #8b949e;
+            --line: #30363d;
+            --panel: #161b22;
+            --flat: #21262d;
+            --flat-hover: #30363d;
+            --input-bg: #0d1117;
+            --accent: #58a6ff;
+            --focus: rgba(56, 139, 253, .3);
+            --seg-active: #238636;
+            --seg-active-fg: #ffffff;
+            --start-bg: #e6edf3;
+            --start-fg: #0d1117;
+            --start-hover: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px 16px 56px;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ---------- header ---------- */
+        .topbar {
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 16px;
+        }
+
+        h1 {
+            font-size: 38px;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .icon-group {
+            display: flex;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .2px;
+            color: var(--muted);
+            background: var(--flat);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .icon-btn:hover {
+            background: var(--flat-hover);
+        }
+
+        .icon-btn.on {
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--focus);
+        }
+
+        #sciBtn {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* ---------- toolbar ---------- */
+        .toolbar {
+            display: flex;
+            align-items: center;
             flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 4px;
+        }
+
+        .seg {
+            position: relative;
+            display: inline-grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            flex: 0 0 auto;
+            gap: 0;
+            padding: 3px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+        }
+
+        .seg-ind {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc((100% - 6px) / 3);
+            background: var(--start-bg);
+            border-radius: 999px;
+            transition: transform .18s ease;
+            z-index: 0;
+        }
+
+        .seg-btn {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            height: 36px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color .15s;
+        }
+
+        .seg-btn:hover {
+            background: transparent;
+            color: var(--fg);
+        }
+
+        .seg-btn.active,
+        .seg-btn.active:hover {
+            color: var(--start-fg);
+            background: transparent;
+        }
+
+        .seed-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
         }
 
         #seed {
-            flex: 1 1 200px;
-            min-width: 150px;
-            padding: 6px 10px;
-            font-size: 14px;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 44px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 15px;
+            color: var(--fg);
+            background: var(--input-bg);
+            border: 1px solid var(--line);
+            border-radius: 8px;
             outline: none;
-            transition: border-color 0.15s, box-shadow 0.15s;
+            transition: border-color .15s, box-shadow .15s;
         }
 
         #seed:focus {
-            border-color: #0969da;
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--focus);
         }
 
-        .input-group>button {
-            padding: 6px 20px;
-            font-size: 14px;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            background: linear-gradient(180deg, #f6f8fa, #eaeef2);
+        #seed:read-only {
+            color: var(--muted);
+        }
+
+        #startBtn {
+            flex: 0 0 auto;
+            min-width: 96px;
+            height: 44px;
+            padding: 0 20px;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--start-fg);
+            background: var(--start-bg);
+            border: 1px solid var(--start-bg);
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: background .15s;
         }
 
-        .input-group>button:hover {
-            background: linear-gradient(180deg, #eaeef2, #dde3e9);
-            border-color: #afb8c1;
+        #startBtn:hover {
+            background: var(--start-hover);
+            border-color: var(--start-hover);
         }
 
-        /* test 开关卡片 */
-        .mode-card {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 14px;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            background: linear-gradient(180deg, #ffffff, #f6f8fa);
-            cursor: pointer;
-            user-select: none;
-            transition: all 0.15s;
-            font-size: 14px;
-            font-weight: 500;
-            color: #24292f;
-            box-shadow: 0 1px 0 rgba(27, 31, 36, 0.04);
+        @media (min-width: 680px) {
+            .toolbar {
+                flex-wrap: nowrap;
+            }
+
+            .seg {
+                order: 1;
+            }
+
+            .seed-row {
+                order: 2;
+                width: auto;
+                flex: 1 1 280px;
+            }
         }
 
-        .mode-card:hover {
-            background: linear-gradient(180deg, #f6f8fa, #eef1f4);
-            border-color: #afb8c1;
+        /* ---------- status ---------- */
+        #result {
+            color: var(--muted);
+            margin: 14px 0 6px;
+            font-weight: bold;
         }
 
-        .mode-card input[type="checkbox"] {
-            margin: 0 8px 0 0;
-            cursor: pointer;
-            accent-color: #0969da;
-        }
-
-        .mode-card.checked {
-            border-color: #0969da;
-            background: linear-gradient(180deg, #ddf4ff, #b6e3ff);
-            color: #0969da;
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
-        }
-
+        /* ---------- feedback bars (original look) ---------- */
         .question {
             margin: 15px 0;
             padding: 10px;
             border-radius: 5px;
-            transition: all 0.3s;
         }
 
         .question input[type="text"] {
             padding: 5px 8px;
             font-size: 14px;
-            border: 1px solid #d0d7de;
+            font-family: inherit;
+            color: var(--fg);
+            background: var(--input-bg);
+            border: 1px solid var(--line);
             border-radius: 5px;
             outline: none;
             transition: border-color 0.15s, box-shadow 0.15s;
             width: 180px;
+            max-width: 100%;
         }
 
         .question input[type="text"]:focus {
-            border-color: #0969da;
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--focus);
         }
 
         .question button {
             padding: 5px 16px;
             font-size: 14px;
-            border: 1px solid #d0d7de;
-            border-radius: 5px;
-            background: linear-gradient(180deg, #f6f8fa, #eaeef2);
-            cursor: pointer;
-            transition: all 0.15s;
             margin-left: 6px;
-        }
-
-        .question button:hover {
-            background: linear-gradient(180deg, #eaeef2, #dde3e9);
-            border-color: #afb8c1;
         }
 
         .gold {
@@ -134,29 +295,12 @@
         }
 
         @keyframes text-color {
-            0% {
-                color: #FF3366;
-            }
-
-            20% {
-                color: #9C27B0;
-            }
-
-            40% {
-                color: #2196F3;
-            }
-
-            60% {
-                color: #00BCD4;
-            }
-
-            80% {
-                color: #FF5722;
-            }
-
-            100% {
-                color: #FF3366;
-            }
+            0% { color: #FF3366; }
+            20% { color: #9C27B0; }
+            40% { color: #2196F3; }
+            60% { color: #00BCD4; }
+            80% { color: #FF5722; }
+            100% { color: #FF3366; }
         }
 
         .gold * {
@@ -164,13 +308,8 @@
         }
 
         @keyframes shine {
-            0% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: -100% 50%;
-            }
+            0% { background-position: 100% 50%; }
+            100% { background-position: -100% 50%; }
         }
 
         .correct {
@@ -189,8 +328,8 @@
         }
 
         .completely-wrong {
-            background: #000000;
-            color: #FFFFFF;
+            background: #ECEFF1;
+            color: #37474F;
         }
 
         .problem {
@@ -200,304 +339,1125 @@
         }
 
         .answer-line {
-            white-space: nowrap;
-            overflow-x: auto;
+            display: grid;
+            grid-template-columns: 250px 135px 115px 95px 105px;
+            justify-content: start;
+            gap: 4px 14px;
+            align-items: baseline;
             padding: 8px 0;
         }
 
         .answer-line span {
-            margin-right: 20px;
-            display: inline-block;
+            display: block;
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
 
-        #result {
-            color: #666;
-            margin: 10px 0;
-            font-weight: bold;
-        }
-
-        #ranking li {
-            margin: 5px 0;
-            padding: 3px;
-            background: #f5f5f5;
-        }
-
+        /* ---------- generic button ---------- */
         button {
+            font-family: inherit;
+            font-size: 14px;
             padding: 5px 15px;
             cursor: pointer;
+            color: var(--fg);
+            background: var(--flat);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            transition: background .15s, border-color .15s;
         }
 
-        input[type="number"] {
-            padding: 5px;
-            width: 120px;
+        button:hover {
+            background: var(--flat-hover);
+        }
+
+        /* ---------- share card ---------- */
+        .share-card {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 16px 0 10px;
+            padding: 12px 14px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+        .share-main {
+            min-width: 0;
+        }
+
+        .share-text {
+            margin: 0;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            flex: 0 0 auto;
+            padding: 4px 12px;
+            font-size: 12px;
+            border-radius: 999px;
+        }
+
+        /* ---------- leaderboard ---------- */
+        #ranking li {
+            margin: 5px 0;
+            padding: 4px 6px;
+            background: var(--panel);
+            border-radius: 4px;
+        }
+
+        /* ---------- self test ---------- */
+        .test-row {
+            display: flex;
+            gap: 10px;
+            padding: 6px 8px;
+            margin: 4px 0;
+            border-radius: 6px;
+            background: var(--panel);
+            font-size: 14px;
+        }
+
+        .test-row .ok {
+            font-weight: 700;
+            color: #1a7f37;
+        }
+
+        .test-row .bad {
+            font-weight: 700;
+            color: #cf222e;
+        }
+
+        /* ---------- toast ---------- */
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            max-width: 80vw;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            color: var(--bg);
+            background: var(--fg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 9;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 800px) {
+            .answer-line {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+                gap: 2px 8px;
+            }
+
+            .answer-line .col-q {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 420px) {
+            h1 {
+                font-size: 31px;
+            }
+
+            body {
+                padding: 16px 14px 48px;
+            }
+
+            .seg-btn {
+                padding: 0 12px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>Exponent Game</h1>
-    <div class="input-group">
-        <label class="mode-card" id="modeCard">
-            <input type="checkbox" id="testMode" checked>
-            <span>test</span>
-        </label>
-        <input type="text" id="seed" placeholder="输入种子">
-        <button onclick="startTest()">开始</button>
+    <div class="topbar">
+        <h1>Exponent Game</h1>
+        <div class="icon-group">
+            <button id="sciBtn" class="icon-btn" type="button" aria-pressed="false"
+                title="Scientific notation">e</button>
+            <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode"
+                title="Dark mode">🌙</button>
+        </div>
     </div>
+
+    <div class="toolbar">
+        <div class="seg" id="modeSeg" role="tablist">
+            <span class="seg-ind" id="segInd"></span>
+            <button class="seg-btn active" type="button" data-mode="daily" role="tab" aria-selected="true">Daily</button>
+            <button class="seg-btn" type="button" data-mode="test" role="tab" aria-selected="false">Test</button>
+            <button class="seg-btn" type="button" data-mode="practice" role="tab" aria-selected="false">Practice</button>
+        </div>
+        <div class="seed-row">
+            <input type="text" id="seed" aria-label="Seed" readonly>
+            <button id="startBtn" type="button">Start</button>
+        </div>
+    </div>
+
     <div id="questions"></div>
     <div id="result"></div>
+    <div id="share"></div>
     <div id="ranking"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
-        function showRanking() {
-            const list = JSON.parse(localStorage.getItem('ranking') || '[]');
-            let html = '<h3>🏆 排行榜</h3><ol>';
-            list.slice(0, 10).forEach(item => {
-                const dt = new Date(item.date);
-                const dateStr = `${dt.getFullYear().toString().slice(-2)}/${(dt.getMonth() + 1).toString().padStart(2, '0')}/${dt.getDate().toString().padStart(2, '0')} ${dt.getHours().toString().padStart(2, '0')}:${dt.getMinutes().toString().padStart(2, '0')}`;
-                html += `<li>[${dateStr}] ${item.name} - ${item.score.toFixed(2)}分 (${item.time}s)</li>`;
-            });
-            document.getElementById('ranking').innerHTML = html + '</ol>';
-        }
-        showRanking();
+        (function () {
+            'use strict';
 
-        const modeCard = document.getElementById('modeCard');
-        const modeCb = document.getElementById('testMode');
-        function syncModeCard() { modeCard.classList.toggle('checked', modeCb.checked); }
-        modeCb.addEventListener('change', syncModeCard);
-        syncModeCard();
+            // ============================================================
+            // === CONFIG ===
+            // ============================================================
+            var CONFIG = {
+                questions: 10,
+                minAccuracy: 0.5,
+                secondsPerDigit: 7
+            };
 
-        async function startTest() {
-            let seedInput = document.getElementById('seed').value.trim();
-            const isTestMode = modeCb.checked;
+            // grades 0..4 = completely-wrong / wrong / close / correct / gold
+            var EMOJI = ['⬛', '🟥', '🟦', '🟩', '🟨'];
 
-            document.querySelector('.input-group').style.display = 'none';
-            document.getElementById('questions').innerHTML = '';
+            // ============================================================
+            // === utils ===
+            // ============================================================
+            function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-            if (!seedInput) {
-                seedInput = Math.random().toString(36).substring(2, 10);
-                document.getElementById('seed').value = seedInput;
+            function dateStrOf(d) {
+                return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
             }
 
-            Math.seedrandom(seedInput);
+            function parseDateStr(s) {
+                if (!/^\d{8}$/.test(s)) return null;
+                var y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
+                var dt = new Date(y, m - 1, d);
+                if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+                return dt;
+            }
 
-            if (isTestMode) {
-                totalQuestions = Array.from({ length: 10 }, generateQuestion);
-                timeLimit = totalQuestions.reduce((sum, q) => {
-                    const digits = Math.floor(Math.log10(q.ans)) + 1;
-                    return sum + 7 * digits;
+            function todayStr() { return dateStrOf(new Date()); }
+
+            function formatClock(sec) {
+                return Math.max(0, Math.round(sec)) + 's';
+            }
+
+            function sci(v) {
+                return Number(v).toExponential(2).replace('e+', 'e');
+            }
+
+            function plain(v) {
+                return Number(v).toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, '');
+            }
+
+            // The seed string drives the generator directly: no hashing,
+            // no version, no prefix. Each draw mixes the next character of the
+            // seed into a 32 bit LCG, so "Daily20261210" is the seed itself.
+            function rngFromSeed(str) {
+                str = String(str);
+                var i = 0;
+                var x = 0;
+                return function () {
+                    x = (Math.imul(x, 1664525) + 1013904223 + str.charCodeAt(i % str.length)) >>> 0;
+                    i++;
+                    return x / 4294967296;
+                };
+            }
+
+            function clearNode(node) {
+                while (node && node.firstChild) node.removeChild(node.firstChild);
+            }
+
+            // ============================================================
+            // === dates / seeds ===
+            // ============================================================
+            function seedStringFor(dateStr) {
+                return 'Daily' + dateStr;
+            }
+
+            function readDayFromUrl() {
+                var m = location.search.match(/[?&]d=(\d{8})(?:&|$)/) ||
+                    location.hash.match(/[#&]d=(\d{8})(?:&|$)/);
+                if (!m) return null;
+                return parseDateStr(m[1]) ? m[1] : null;
+            }
+
+            // ============================================================
+            // === puzzle ===
+            // ============================================================
+            function buildPuzzle(seed) {
+                var rng = rngFromSeed(seed);
+                var out = [];
+                for (var i = 0; i < CONFIG.questions; i++) out.push(makeQuestion(rng));
+                return out;
+            }
+
+            function makeQuestion(rng) {
+                var targetLog = Math.pow(10, Math.log10(2) + rng() * (1 - Math.log10(2)));
+                for (var k = 0; k < 60; k++) {
+                    var a = Math.round((2 + rng() * 8) * 100) / 100;
+                    var b = Math.round((targetLog / Math.log10(a)) * 100) / 100;
+                    var ans = Math.round(Math.pow(a, b) * 10) / 10;
+                    if (b >= 1 && ans > 100 && ans < 1e10) return { a: a, b: b, ans: ans };
+                }
+                return { a: 2, b: 10, ans: 1024 };
+            }
+
+            // sum of 7s * digit count: always a multiple of 7
+            function rawTimeLimit(puzzle) {
+                return puzzle.reduce(function (s, q) {
+                    var digits = Math.floor(Math.log10(q.ans)) + 1;
+                    return s + CONFIG.secondsPerDigit * digits;
                 }, 0);
-                testStartTime = Date.now();
-                currentQuestion = 0;
-                totalScore = 0;
-                updateTimer();
+            }
+
+            // ============================================================
+            // === scoring ===
+            // A = clamp_[0,1]( 1 - |ln(x/N)| / ln4 )
+            // color = real A, points = max(A, 50%)^2
+            // ============================================================
+            function accuracyOf(x, N) {
+                if (!(x > 0) || !(N > 0) || !isFinite(x) || !isFinite(N)) return 0;
+                var a = 1 - Math.abs(Math.log(x / N)) / Math.log(4);
+                if (a < 0) a = 0;
+                if (a > 1) a = 1;
+                // 4 decimals: 49.9999% reads as 50.0% everywhere (bar + label agree)
+                return Math.round(a * 1e4) / 1e4;
+            }
+
+            function pointsOf(acc) {
+                var a = acc < CONFIG.minAccuracy ? CONFIG.minAccuracy : acc;
+                return a * a;
+            }
+
+            function gradeOf(acc) {
+                if (acc >= 0.99) return 4;
+                if (acc >= 0.9) return 3;
+                if (acc >= 0.8) return 2;
+                if (acc >= 0.5) return 1;
+                return 0;
+            }
+
+            // accuracy band of each grade: [min, max)
+            var BANDS = [
+                { g: 0, lo: 0, hi: 0.5 },
+                { g: 1, lo: 0.5, hi: 0.8 },
+                { g: 2, lo: 0.8, hi: 0.9 },
+                { g: 3, lo: 0.9, hi: 0.99 },
+                { g: 4, lo: 0.99, hi: 1.0000001 }
+            ];
+
+            // pale (band bottom) and pure (band top reference) per grade, per theme
+            var BAR = {
+                light: [
+                    { pale: [236, 239, 241], pure: [55, 71, 79] },      // completely wrong
+                    { pale: [255, 235, 238], pure: [198, 40, 40] },     // wrong
+                    { pale: [227, 242, 253], pure: [21, 101, 192] },    // close
+                    { pale: [232, 245, 233], pure: [46, 125, 50] },     // correct
+                    { pale: [255, 243, 191], pure: [255, 215, 0] }      // gold
+                ],
+                dark: [
+                    { pale: [22, 27, 34], pure: [139, 148, 158] },
+                    { pale: [58, 22, 26], pure: [248, 81, 73] },
+                    { pale: [13, 42, 68], pure: [88, 166, 255] },
+                    { pale: [15, 47, 28], pure: [63, 185, 80] },
+                    { pale: [58, 46, 10], pure: [210, 153, 34] }
+                ]
+            };
+
+            // text keeps the original colour of each grade
+            var TEXT_COLOR = {
+                light: ['#37474F', '#C62828', '#1565C0', '#2E7D32', '#ffffff'],
+                dark: ['#8B949E', '#FF7B72', '#79C0FF', '#7EE787', '#ffffff']
+            };
+
+            function bandOf(acc) {
+                for (var i = 0; i < BANDS.length; i++) {
+                    if (acc < BANDS[i].hi) return BANDS[i];
+                }
+                return BANDS[BANDS.length - 1];
+            }
+
+            function mix(a, b, t) { return Math.round(a + (b - a) * t); }
+
+            // pale -> full by accuracy inside the band.
+            // the "full" colour is only half way from pale to the pure colour,
+            // i.e. half of the pure saturation (same rule for every grade).
+            function barColor(acc, theme) {
+                var band = bandOf(acc);
+                var t = (acc - band.lo) / (band.hi - band.lo);
+                if (t < 0) t = 0;
+                if (t > 1) t = 1;
+                var p = BAR[theme === 'dark' ? 'dark' : 'light'][band.g];
+                var k = 0.5 * t;
+                var rgb = [mix(p.pale[0], p.pure[0], k), mix(p.pale[1], p.pure[1], k), mix(p.pale[2], p.pure[2], k)];
+                return {
+                    t: t,
+                    k: k,
+                    rgb: rgb,
+                    bg: 'rgb(' + rgb.join(',') + ')',
+                    fg: TEXT_COLOR[theme === 'dark' ? 'dark' : 'light'][band.g]
+                };
+            }
+
+            function repaintBars() {
+                if (!elQuestions) return;
+                var theme = currentTheme();
+                var rows = elQuestions.querySelectorAll('.question[data-acc]');
+                for (var i = 0; i < rows.length; i++) {
+                    var g = +rows[i].getAttribute('data-grade');
+                    if (g === 4) continue;                 // gold keeps the original card
+                    rows[i].style.background = barColor(+rows[i].getAttribute('data-acc'), theme).bg;
+                    rows[i].style.color = TEXT_COLOR[theme][g];
+                }
+            }
+
+            // ============================================================
+            // === result ===
+            // ============================================================
+            function judge(st) {
+                var total = CONFIG.questions;
+                var hits = 0, sum = 0, answered = 0;
+                var rows = st.answers.map(function (a) {
+                    if (a.grade === 4) hits++;
+                    sum += a.points;
+                    answered++;
+                    return Object.freeze({
+                        raw: a.raw, acc: a.acc, grade: a.grade,
+                        points: a.points, sec: a.sec
+                    });
+                });
+                var pattern = '';
+                for (var i = 0; i < total; i++) pattern += (i < rows.length) ? String(rows[i].grade) : '0';
+                return Object.freeze({
+                    day: st.day,
+                    mode: st.mode || 'daily',
+                    durationSec: st.durationSec,
+                    pattern: pattern,
+                    hits: hits,
+                    attempts: answered,
+                    maxAttempts: total,
+                    score: Math.round((sum * 100 / total) * 100) / 100,
+                    answers: Object.freeze(rows)
+                });
+            }
+
+            function buildShareText(r, name) {
+                var line = '';
+                for (var i = 0; i < r.pattern.length; i++) line += EMOJI[+r.pattern.charAt(i)];
+                return r.day + ' ' + (name || 'Player') + ' - ' + r.score.toFixed(2) +
+                    ' (' + formatClock(r.durationSec) + ')' + '\n' + line;
+            }
+
+            function buildShareUrl(day) {
+                var base = location.href.split('#')[0].split('?')[0];
+                if (location.protocol === 'file:') return base + '#d=' + day;
+                return location.origin + location.pathname + '?d=' + day;
+            }
+
+            // ============================================================
+            // === storage ===
+            // ============================================================
+            function loadRanking() {
+                try {
+                    var arr = JSON.parse(localStorage.getItem('exp_ranking') || '[]');
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            }
+
+            function saveRanking(entry) {
+                try {
+                    var list = loadRanking();
+                    list.push(entry);
+                    list.sort(function (a, b) { return b.score - a.score; });
+                    localStorage.setItem('exp_ranking', JSON.stringify(list.slice(0, 50)));
+                } catch (e) { }
+            }
+
+            function loadName() {
+                try { return localStorage.getItem('exp_name') || ''; } catch (e) { return ''; }
+            }
+
+            function saveName(name) {
+                try { localStorage.setItem('exp_name', name); } catch (e) { }
+            }
+
+            // ============================================================
+            // === theme ===
+            // ============================================================
+            var elThemeBtn = document.getElementById('themeBtn');
+            var elSciBtn = document.getElementById('sciBtn');
+
+            function currentTheme() {
+                return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme, persist) {
+                document.documentElement.setAttribute('data-theme', theme);
+                elThemeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+                elThemeBtn.title = theme === 'dark' ? 'Light mode' : 'Dark mode';
+                if (persist) {
+                    try { localStorage.setItem('exp_theme', theme); } catch (e) { }
+                }
+                repaintBars();
+            }
+
+            (function initTheme() {
+                var saved = null;
+                try { saved = localStorage.getItem('exp_theme'); } catch (e) { }
+                var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(saved || (dark ? 'dark' : 'light'), false);
+            })();
+
+            elThemeBtn.addEventListener('click', function () {
+                applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+            });
+
+            // ============================================================
+            // === dom ===
+            // ============================================================
+            var elSeed = document.getElementById('seed');
+            var elStart = document.getElementById('startBtn');
+            var elSeg = document.getElementById('modeSeg');
+            var elSegInd = document.getElementById('segInd');
+            var elQuestions = document.getElementById('questions');
+            var elResult = document.getElementById('result');
+            var elShare = document.getElementById('share');
+            var elRanking = document.getElementById('ranking');
+            var elToast = document.getElementById('toast');
+
+            var state = {
+                day: todayStr(),
+                mode: 'daily',          // daily | test | practice
+                sci: false,
+                puzzle: [],
+                prng: null,
+                answers: [],
+                index: 0,
+                qStart: 0,
+                startTime: 0,
+                timeLimit: 300,
+                phase: 'idle'
+            };
+
+            var tickId = 0;
+
+            function stopTimer() {
+                if (tickId) { clearInterval(tickId); tickId = 0; }
+            }
+
+            function showToast(msg) {
+                elToast.textContent = msg;
+                elToast.classList.add('show');
+                clearTimeout(showToast._id);
+                showToast._id = setTimeout(function () { elToast.classList.remove('show'); }, 1600);
+            }
+
+            function copyText(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+                        return legacyCopy(text);
+                    });
+                }
+                return Promise.resolve(legacyCopy(text));
+            }
+
+            function legacyCopy(text) {
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, text.length);
+                    var ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    return ok;
+                } catch (e) { return false; }
+            }
+
+            // ============================================================
+            // === sci notation toggle ===
+            // ============================================================
+            function answerLabel(v) {
+                return 'Ans ' + (state.sci ? sci(v) : plain(v));
+            }
+
+            function refreshAnswers() {
+                var spans = elQuestions.querySelectorAll('.ans-val');
+                for (var i = 0; i < spans.length; i++) {
+                    spans[i].textContent = answerLabel(parseFloat(spans[i].getAttribute('data-v')));
+                }
+            }
+
+            elSciBtn.addEventListener('click', function () {
+                state.sci = !state.sci;
+                elSciBtn.classList.toggle('on', state.sci);
+                elSciBtn.setAttribute('aria-pressed', state.sci ? 'true' : 'false');
+                refreshAnswers();
+            });
+
+            // ============================================================
+            // === toolbar ===
+            // ============================================================
+            var MODES = ['daily', 'test', 'practice'];
+
+            function updateInfoLine() {
+                if (state.phase === 'playing') return;
+                if (state.mode === 'practice') {
+                    elResult.textContent = 'Practice · no time limit';
+                } else if (state.mode === 'test') {
+                    elResult.textContent = 'Test · ' + CONFIG.questions + ' questions';
+                } else {
+                    var pz = buildPuzzle(seedStringFor(state.day));
+                    elResult.textContent = 'Daily ' + state.day + ' · ' + CONFIG.questions +
+                        ' questions · ' + formatClock(rawTimeLimit(pz));
+                }            }
+
+            function setStartLabel() {
+                elStart.textContent = state.phase === 'playing' ? 'Stop' : 'Start';
+            }
+
+            function setMode(mode) {
+                if (state.phase === 'playing') stopRun();
+                state.mode = mode;
+                var idx = MODES.indexOf(mode);
+                if (idx < 0) idx = 0;
+                var btns = elSeg.querySelectorAll('.seg-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    var on = btns[i].getAttribute('data-mode') === mode;
+                    btns[i].classList.toggle('active', on);
+                    btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+                }
+                elSegInd.style.transform = 'translateX(' + (idx * 100) + '%)';
+
+                if (mode === 'daily') {
+                    elSeed.readOnly = true;
+                    elSeed.value = seedStringFor(state.day);
+                } else {
+                    elSeed.readOnly = false;
+                    elSeed.value = '';
+                }
+                updateInfoLine();
+                setStartLabel();
+            }
+
+            elSeg.addEventListener('click', function (e) {
+                var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
+                if (!btn) return;
+                var mode = btn.getAttribute('data-mode');
+                if (mode === state.mode && state.phase !== 'playing') return;
+                // switching mode mid game = force stop and restart idle for the new mode
+                setMode(mode);
+            });
+
+            // ============================================================
+            // === run ===
+            // ============================================================
+            function stopRun() {
+                if (state.phase !== 'playing') return;
+                stopTimer();
+                state.phase = 'idle';
+                clearNode(elQuestions);
+                clearNode(elShare);
+                clearNode(elResult);
+                updateInfoLine();
+                setStartLabel();
+            }
+
+            function toggleRun() {
+                if (state.phase === 'playing') stopRun();
+                else startTest();
+            }
+
+            function startTest() {
+                if (state.phase === 'playing') return;
+                var mode = state.mode;
+
+                if (mode === 'practice') {
+                    var pseed = elSeed.value.trim();
+                    if (!pseed) {
+                        pseed = Math.random().toString(36).slice(2, 10);
+                        elSeed.value = pseed;
+                    }
+                    state.prng = rngFromSeed(pseed);
+                    state.puzzle = [];
+                    state.timeLimit = 0;
+                } else if (mode === 'test') {
+                    var tseed = elSeed.value.trim();
+                    if (!tseed) {
+                        tseed = Math.random().toString(36).slice(2, 10);
+                        elSeed.value = tseed;
+                    }
+                    state.puzzle = buildPuzzle(tseed);
+                    state.timeLimit = rawTimeLimit(state.puzzle);   // always a multiple of 7
+                } else {
+                    state.puzzle = buildPuzzle(seedStringFor(state.day));
+                    state.timeLimit = rawTimeLimit(state.puzzle);   // always a multiple of 7
+                }
+
+                state.answers = [];
+                state.index = 0;
+                state.startTime = Date.now();
+                state.phase = 'playing';
+
+                clearNode(elQuestions);
+                clearNode(elShare);
+                clearNode(elResult);
+                setStartLabel();
+
+                if (mode === 'practice') {
+                    elResult.textContent = 'Practice · no time limit';
+                    askNextQuestion();
+                    return;
+                }
+
+                elResult.textContent = '⏳ Time left: ' + state.timeLimit + 's';
                 askNextQuestion();
-            } else {
-                let practiceCount = 0;
-                while (true) {
-                    practiceCount++;
-                    const q = generateQuestion();
-                    const userAns = await askQuestion(q, practiceCount);
-                    showFeedback(q, userAns, null, null, practiceCount);
-                }
-            }
-        }
-
-        function generateQuestion() {
-            const logMin = Math.log10(2);
-            const logMax = 1;
-            const targetLog = Math.pow(10, logMin + Math.random() * (logMax - logMin));
-
-            let a, b, ans;
-            do {
-                a = Math.random() * 8 + 2;
-                b = targetLog / Math.log10(a);
-                a = Math.round(a * 100) / 100;
-                b = Math.round(b * 100) / 100;
-                ans = Math.round(Math.pow(a, b) * 10) / 10;
-            } while (b < 1 || ans <= 100 || ans >= 1e10);
-            return { a, b, ans };
-        }
-
-        function calculateScore(input, answer) {
-            const accuracy = Math.max(0, 1 - Math.abs(input / answer - 1));
-            const intStr = Math.floor(answer).toString();
-            let multiplier = 1;
-            if (intStr.length >= 9) multiplier = 1.03;
-            else if (intStr.length >= 7) multiplier = 1.02;
-            else if (intStr.length >= 3) multiplier = 1.01;
-            return Math.min(Math.max(accuracy * multiplier, 0.5), 1);
-        }
-
-        let testStartTime, totalQuestions = [], currentQuestion = 0, totalScore = 0, timeLimit, timerId;
-
-        function updateTimer() {
-            const elapsed = Math.floor((Date.now() - testStartTime) / 1000);
-            const remaining = Math.max(0, timeLimit - elapsed);
-            document.getElementById('result').textContent = `⏳ 剩余时间：${remaining}s`;
-            return remaining > 0;
-        }
-
-        async function askNextQuestion() {
-            if (currentQuestion >= totalQuestions.length || !updateTimer()) {
-                endTest();
-                return;
+                stopTimer();
+                tickId = setInterval(function () {
+                    var elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+                    var left = Math.max(0, state.timeLimit - elapsed);
+                    if (state.phase === 'playing') elResult.textContent = '⏳ Time left: ' + left + 's';
+                    if (left <= 0) finishTest();
+                }, 200);
             }
 
-            const q = totalQuestions[currentQuestion];
-            const startTime = Date.now();
-
-            timerId = setInterval(() => {
-                if (!updateTimer()) {
-                    clearInterval(timerId);
-                    endTest();
+            function askNextQuestion() {
+                if (state.mode === 'practice' && state.index >= state.puzzle.length) {
+                    state.puzzle.push(makeQuestion(state.prng));
                 }
-            }, 200);
+                if (state.index >= state.puzzle.length) { finishTest(); return; }
+                var q = state.puzzle[state.index];
+                state.qStart = Date.now();
 
-            const userAns = await askQuestion(q, currentQuestion + 1);
-            clearInterval(timerId);
-
-            const timeUsed = (Date.now() - startTime) / 1000;
-            const score = Math.pow(calculateScore(userAns, q.ans), 2);
-            totalScore += score;
-
-            showFeedback(q, userAns, score, timeUsed, currentQuestion + 1);
-            currentQuestion++;
-            askNextQuestion();
-        }
-
-        function askQuestion(q, questionNum) {
-            return new Promise(resolve => {
-                const div = document.createElement('div');
+                var div = document.createElement('div');
                 div.className = 'question';
-                div.innerHTML = `
-                    <div class="problem">${questionNum}. ${q.a.toFixed(2)}<sup>${q.b.toFixed(2)}</sup> =</div>
-                    <div>
-                        <input type="text" placeholder="输入答案">
-                        <button>提交</button>
-                    </div>
-                `;
 
-                const input = div.querySelector('input');
-                const btn = div.querySelector('button');
+                var problem = document.createElement('div');
+                problem.className = 'problem';
+                problem.appendChild(document.createTextNode((state.index + 1) + '. ' + q.a.toFixed(2)));
+                var sup = document.createElement('sup');
+                sup.textContent = q.b.toFixed(2);
+                problem.appendChild(sup);
+                problem.appendChild(document.createTextNode(' ='));
+
+                var row = document.createElement('div');
+                var input = document.createElement('input');
+                input.type = 'text';
+                input.setAttribute('inputmode', 'text');
+                var btn = document.createElement('button');
+                btn.textContent = 'Submit';
+                row.appendChild(input);
+                row.appendChild(btn);
+
+                div.appendChild(problem);
+                div.appendChild(row);
+                elQuestions.appendChild(div);
                 input.focus();
 
-                btn.onclick = () => {
-                    resolve(parseFloat(input.value) || 0);
+                function submit() {
+                    // empty / non numeric = 0 (Enter skips the question)
+                    var num = parseFloat(input.value) || 0;
+                    var qq = state.puzzle[state.index];
+                    var sec = Math.round((Date.now() - state.qStart) / 10) / 100;
+                    var acc = accuracyOf(num, qq.ans);
+                    var pts = pointsOf(acc);
+                    state.answers.push({ raw: String(num), sec: sec, acc: acc, grade: gradeOf(acc), points: pts });
                     div.remove();
-                };
+                    renderFeedback(qq, num, acc, pts, state.index + 1, sec);
+                    state.index++;
+                    if (state.mode === 'practice') { askNextQuestion(); return; }
+                    if (state.index >= state.puzzle.length) { finishTest(); return; }
+                    askNextQuestion();
+                }
 
-                input.addEventListener('keydown', e => {
+                btn.addEventListener('click', submit);
+                input.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') {
                         e.preventDefault();
-                        e.stopPropagation(); // 修复：阻止回车事件冒泡到 document
-                        btn.click();
+                        e.stopPropagation();
+                        submit();
                     }
                 });
+            }
 
-                document.getElementById('questions').appendChild(div);
-            });
-        }
+            function renderFeedback(q, userAns, acc, pts, n, sec) {
+                var grade = gradeOf(acc);
+                var div = document.createElement('div');
+                // gold keeps the original shimmer card
+                div.className = 'question' + (grade === 4 ? ' gold' : '');
+                div.setAttribute('data-acc', acc);
+                div.setAttribute('data-grade', grade);
+                if (grade !== 4) {
+                    var theme = currentTheme();
+                    div.style.background = barColor(acc, theme).bg;
+                    div.style.color = TEXT_COLOR[theme][grade];
+                }
 
-        function showFeedback(q, userAns, score, timeUsed, questionNum) {
-            const accuracy = Math.max(0, 1 - Math.abs(userAns / q.ans - 1));
-            let className = '';
+                var line = document.createElement('div');
+                line.className = 'answer-line';
 
-            if (accuracy >= 0.99) className = 'gold';
-            else if (accuracy >= 0.9) className = 'correct';
-            else if (accuracy >= 0.8) className = 'close';
-            else if (accuracy >= 0.5) className = 'wrong';
-            else className = 'completely-wrong';
+                var qs = document.createElement('span');
+                qs.className = 'problem col-q';
+                qs.appendChild(document.createTextNode(n + '. ' + q.a.toFixed(2)));
+                var sup = document.createElement('sup');
+                sup.textContent = q.b.toFixed(2);
+                qs.appendChild(sup);
+                qs.appendChild(document.createTextNode(' = ' + userAns));
 
-            const div = document.createElement('div');
-            div.className = `question ${className}`;
+                var ans = document.createElement('span');
+                ans.className = 'ans-val col-ans';
+                ans.setAttribute('data-v', q.ans);
+                ans.textContent = answerLabel(q.ans);
 
-            div.innerHTML = `
-                <div class="answer-line">
-                    <span class="problem">${questionNum}. ${q.a.toFixed(2)}<sup>${q.b.toFixed(2)}</sup>=${userAns}</span>
-                    <span>答案：${q.ans.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, "")}</span>
-                    <span style="color:inherit">准确率：${(accuracy * 100).toFixed(1)}%</span>
-                    ${score ? `<span>得分：${score.toFixed(3)}</span>` : ''}
-                    ${timeUsed ? `<span style="color:inherit">耗时 ${timeUsed.toFixed(1)}s</span>` : ''}
-                </div>
-            `;
+                var ac = document.createElement('span');
+                ac.className = 'col-acc';
+                ac.textContent = 'Acc ' + (acc * 100).toFixed(1) + '%';
 
-            document.getElementById('questions').appendChild(div);
-        }
+                var pt = document.createElement('span');
+                pt.className = 'col-pts';
+                pt.textContent = 'Pts ' + pts.toFixed(3);
 
-        function endTest() {
-            const totalTime = ((Date.now() - testStartTime) / 1000).toFixed(1);
-            const finalScore = (totalScore * 10).toFixed(2);
+                var tm = document.createElement('span');
+                tm.className = 'col-time';
+                tm.textContent = 'Time ' + sec.toFixed(2) + 's';
 
-            const name = prompt(`🏁时间到！\n得分：${finalScore}\n用时：${totalTime}秒\n请输入昵称：`);
-            if (name) {
-                const record = {
+                line.appendChild(qs);
+                line.appendChild(ans);
+                line.appendChild(ac);
+                line.appendChild(pt);
+                line.appendChild(tm);
+                div.appendChild(line);
+                elQuestions.appendChild(div);
+            }
+
+            function finishTest() {
+                if (state.phase !== 'playing') return;
+                stopTimer();
+                state.phase = 'finished';
+
+                var elapsed = Math.round((Date.now() - state.startTime) / 1000);
+                var duration = Math.min(elapsed, state.timeLimit);
+
+                var result = judge({
+                    day: state.day,
+                    mode: state.mode,
+                    answers: state.answers,
+                    durationSec: duration
+                });
+
+                var prev = loadName();
+                var name = window.prompt(
+                    'Finished!\nScore: ' + result.score.toFixed(2) + '\nTime: ' + formatClock(duration) +
+                    '\n\nYour name:', prev || ''
+                );
+                name = (name === null ? '' : String(name)).trim() || prev || 'Player';
+
+                var shareText = buildShareText(result, name);
+                window.alert(shareText);
+
+                saveName(name);
+                saveRanking({
                     date: new Date().toISOString(),
                     name: name,
-                    score: parseFloat(finalScore),
-                    time: parseFloat(totalTime)
-                };
-                const ranking = JSON.parse(localStorage.getItem('ranking') || '[]');
-                ranking.push(record);
-                ranking.sort((a, b) => b.score - a.score);
-                localStorage.setItem('ranking', JSON.stringify(ranking));
+                    score: result.score,
+                    time: duration,
+                    hits: result.hits
+                });
+
+                clearNode(elResult);
+                elResult.textContent = 'Record ' + result.score.toFixed(2) + ' · ' + formatClock(duration);
+
+                renderShare(shareText, result);
                 showRanking();
+                setStartLabel();
             }
-            document.querySelector('.input-group').style.display = 'flex';
-        }
 
-        // 种子框 Enter = 点击“开始”
-        document.getElementById('seed').addEventListener('keydown', e => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                e.stopPropagation(); // 修复：阻止回车冒泡
-                startTest();
+            function renderShare(text, result) {
+                clearNode(elShare);
+                var card = document.createElement('div');
+                card.className = 'share-card';
+
+                var main = document.createElement('div');
+                main.className = 'share-main';
+
+                var pre = document.createElement('pre');
+                pre.className = 'share-text';
+                pre.textContent = text;
+
+                main.appendChild(pre);
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'copy-btn';
+                btn.textContent = 'Copy';
+                btn.addEventListener('click', function () {
+                    copyText(text + '\n\n' + buildShareUrl(result.day)).then(function (ok) {
+                        if (ok) { showToast('Copied'); return; }
+                        try {
+                            var range = document.createRange();
+                            range.selectNodeContents(pre);
+                            var sel = window.getSelection();
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+                        } catch (e) { }
+                        showToast('Copy failed — text selected');
+                    });
+                });
+
+                card.appendChild(main);
+                card.appendChild(btn);
+                elShare.appendChild(card);
             }
-        });
 
-        // 全局按键兜底
-        function getActiveInput() {
-            const answerInput = document.querySelector('#questions input:not([disabled])');
-            if (answerInput && answerInput.offsetParent !== null) return answerInput;
-            const seed = document.getElementById('seed');
-            if (seed && seed.offsetParent !== null) return seed;
-            return null;
-        }
+            function showRanking() {
+                var list = loadRanking();
+                clearNode(elRanking);
+                if (!list.length) return;
 
-        document.addEventListener('keydown', e => {
-            // 修复：如果事件源或者当前焦点依然是 input，直接跳过，避免处理已经被删除的旧输入框事件
-            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                var h = document.createElement('h3');
+                h.textContent = '🏆 Record';
+                var ol = document.createElement('ol');
 
-            const active = document.activeElement;
-            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
-            if (active && active.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
+                list.slice(0, 10).forEach(function (item) {
+                    var dt = new Date(item.date);
+                    var dateStr = dt.getFullYear() + pad2(dt.getMonth() + 1) + pad2(dt.getDate());
+                    var timeStr = pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+                    var li = document.createElement('li');
+                    li.textContent = dateStr + ' ' + timeStr + ' ' + item.name + ' - ' +
+                        Number(item.score).toFixed(2) + ' (' + item.time + 's)';
+                    ol.appendChild(li);
+                });
 
-            const target = getActiveInput();
-            if (!target) return;
+                elRanking.appendChild(h);
+                elRanking.appendChild(ol);
+            }
 
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const container = target.closest('.input-group') || target.closest('.question') || target.parentElement;
-                const btn = container && container.querySelector('button');
-                if (btn) btn.click();
+            // ============================================================
+            // === self test: run many rounds and check the whole pipeline ===
+            // ?selftest=1
+            // ============================================================
+            function runSelfTests() {
+                var out = [];
+                function check(name, ok, info) {
+                    out.push({ name: name, ok: !!ok, info: info || '' });
+                }
+
+                // 1. deterministic daily puzzle
+                var same = true;
+                for (var i = 0; i < 30; i++) {
+                    var day = dateStrOf(new Date(2026, 8, 1 + i));
+                    var p1 = buildPuzzle(seedStringFor(day));
+                    var p2 = buildPuzzle(seedStringFor(day));
+                    if (JSON.stringify(p1) !== JSON.stringify(p2)) same = false;
+                }
+                check('daily puzzle is deterministic (30 days)', same);
+                check('daily seed string = DailyYYYYMMDD', seedStringFor('20261210') === 'Daily20261210',
+                    seedStringFor('20261210'));
+
+                // 2. puzzle constraints over 200 questions
+                var okRange = true, okExp = true;
+                for (var j = 0; j < 20; j++) {
+                    var pz = buildPuzzle(j * 7919 + 13);
+                    for (var k = 0; k < pz.length; k++) {
+                        if (!(pz[k].ans > 100 && pz[k].ans < 1e10)) okRange = false;
+                        if (!(pz[k].b >= 1)) okExp = false;
+                    }
+                }
+                check('answers stay in (100, 1e10)', okRange);
+                check('exponent >= 1', okExp);
+
+                // 3. scoring boundaries
+                check('acc(N,N) = 1', accuracyOf(100, 100) === 1);
+                check('acc(2N,N) = 0.5', Math.abs(accuracyOf(200, 100) - 0.5) < 1e-12);
+                check('acc(4N,N) = 0', Math.abs(accuracyOf(400, 100)) < 1e-12);
+                check('floor: 0 acc still 0.25 pts', pointsOf(0) === 0.25, pointsOf(0));
+                check('floor: 2.5 points at 50%', pointsOf(0.5) * 10 === 2.5);
+                check('grades 1/.9/.8/.5/.49', gradeOf(1) === 4 && gradeOf(0.9) === 3 &&
+                    gradeOf(0.8) === 2 && gradeOf(0.5) === 1 && gradeOf(0.49) === 0);
+
+                // 4. colour scale: pale at band bottom, half-saturation at band top
+                var c50 = barColor(0.5, 'light');
+                var c799 = barColor(0.799, 'light');
+                var c100 = barColor(1, 'light');
+                check('band bottom = pale', c50.k === 0 && c50.bg === 'rgb(255,235,238)', c50.bg);
+                check('band top = half saturation', Math.abs(c100.k - 0.5) < 1e-3 && c100.bg === 'rgb(255,229,96)', c100.bg);
+                check('79.9% is nearly full red', c799.k > 0.49 && c799.k < 0.5, c799.bg);
+                var c10 = barColor(0.1, 'light');
+                check('black grade stays neutral grey',
+                    (Math.max(c10.rgb[0], c10.rgb[1], c10.rgb[2]) - Math.min(c10.rgb[0], c10.rgb[1], c10.rgb[2])) <= 8,
+                    c10.bg);
+                check('dark theme has its own scale', barColor(0.5, 'dark').bg !== c50.bg,
+                    barColor(0.5, 'dark').bg);
+                check('empty answer counts as 0', (parseFloat('') || 0) === 0 && accuracyOf(0, 100) === 0);
+
+                // 5. test mode clock is always a multiple of 7
+                var okSeven = true;
+                for (var m = 0; m < 30; m++) {
+                    var tp = buildPuzzle(m * 1013 + 7);
+                    if (rawTimeLimit(tp) % 7 !== 0) okSeven = false;
+                }
+                check('test time limit is a multiple of 7', okSeven);
+
+                // 5. 200 simulated rounds
+                var rounds = 200, badPattern = 0, badScore = 0, badShare = 0, badHits = 0;
+                var rng = rngFromSeed('Sim20261209');
+                for (var r = 0; r < rounds; r++) {
+                    var d = dateStrOf(new Date(2026, 0, 1 + Math.floor(rng() * 700)));
+                    var puzzle = buildPuzzle(seedStringFor(d));
+                    var answers = [];
+                    for (var q = 0; q < puzzle.length; q++) {
+                        var pick = rng();
+                        var x = puzzle[q].ans;
+                        if (pick < 0.4) x = x;                                  // exact
+                        else if (pick < 0.65) x = x * (1 + (rng() - 0.5) * 0.2); // close
+                        else if (pick < 0.85) x = x * (2 + rng() * 8);            // far
+                        else x = 0;                                               // junk
+                        var acc = accuracyOf(x, puzzle[q].ans);
+                        answers.push({ raw: String(x), sec: 1, acc: acc, grade: gradeOf(acc), points: pointsOf(acc) });
+                    }
+                    var res = judge({ day: d, answers: answers, durationSec: 60 });
+                    var gradeSum = res.answers.filter(function (a) { return a.grade === 4; }).length;
+                    if (res.pattern.length !== CONFIG.questions) badPattern++;
+                    if (res.hits !== gradeSum) badHits++;
+                    if (res.score < 24.9 || res.score > 100.1) badScore++;
+                    var txt = buildShareText(res, 'Alice');
+                    var line = txt.split('\n')[1];
+                    if (Array.from(line).length !== CONFIG.questions) badShare++;
+                    for (var z = 0; z < puzzle.length; z++) {
+                        if (line.indexOf(String(Math.floor(puzzle[z].ans))) >= 0) badShare++;
+                    }
+                }
+                check('200 rounds: pattern length', badPattern === 0, badPattern + ' bad');
+                check('200 rounds: hits = gold count', badHits === 0, badHits + ' bad');
+                check('200 rounds: score in [25,100]', badScore === 0, badScore + ' bad');
+                check('200 rounds: share has 10 emoji, no answers', badShare === 0, badShare + ' bad');
+
+                // 6. share text format
+                var fake = { day: '20261209', durationSec: 87, pattern: '4123041234', hits: 3, maxAttempts: 10, score: 79.31 };
+                var st = buildShareText(fake, 'Alice');
+                var lines = st.split('\n');
+                check('share line 1 = date name score (sec)',
+                    lines[0] === '20261209 Alice - 79.31 (87s)', lines[0]);
+                check('share line 2 = 10 emoji', lines.length === 2 && Array.from(lines[1]).length === 10);
+
+                // 7. scientific notation
+                check('sci 1234567 -> 1.23e6', sci(1234567) === '1.23e6', sci(1234567));
+                check('sci 999 -> 9.99e2', sci(999) === '9.99e2', sci(999));
+                check('sci 101.25 -> 1.01e2', sci(101.25) === '1.01e2', sci(101.25));
+                check('parse "2.2e5" = 220000', parseFloat('2.2e5') === 220000);
+
+                // 8. misc
+                check('clock 87s -> "87s"', formatClock(87) === '87s');
+                var sorted = [{ score: 10 }, { score: 90 }, { score: 50 }].sort(function (a, b) { return b.score - a.score; });
+                check('leaderboard sorts by score', sorted[0].score === 90 && sorted[2].score === 10);
+
+                return out;
+            }
+
+            function renderSelfTest() {
+                var results = runSelfTests();
+                var pass = results.filter(function (r) { return r.ok; }).length;
+                var fail = results.length - pass;
+
+                document.body.textContent = '';
+                var wrap = document.createElement('div');
+                wrap.style.padding = '4px 0';
+
+                var h = document.createElement('h1');
+                h.textContent = 'Self-test';
+                wrap.appendChild(h);
+
+                var sum = document.createElement('p');
+                sum.style.fontWeight = 'bold';
+                sum.style.color = fail ? '#cf222e' : '#1a7f37';
+                sum.textContent = pass + ' passed · ' + fail + ' failed · ' + results.length + ' checks';
+                wrap.appendChild(sum);
+
+                results.forEach(function (r) {
+                    var row = document.createElement('div');
+                    row.className = 'test-row';
+                    var tag = document.createElement('span');
+                    tag.className = r.ok ? 'ok' : 'bad';
+                    tag.textContent = r.ok ? 'PASS' : 'FAIL';
+                    var name = document.createElement('span');
+                    name.textContent = r.name;
+                    row.appendChild(tag);
+                    row.appendChild(name);
+                    if (r.info) {
+                        var info = document.createElement('span');
+                        info.style.color = 'var(--muted)';
+                        info.textContent = r.info;
+                        row.appendChild(info);
+                    }
+                    wrap.appendChild(row);
+                });
+
+                document.body.appendChild(wrap);
+                try { console.table(results); } catch (e) { }
+            }
+
+            // ============================================================
+            // === boot ===
+            // ============================================================
+            if (/[?&]selftest=1/.test(location.search)) {
+                renderSelfTest();
                 return;
             }
 
-            if (e.key === 'Backspace') {
-                e.preventDefault();
-                target.focus();
-                target.value = target.value.slice(0, -1);
-                return;
-            }
+            state.day = readDayFromUrl() || todayStr();
+            state.puzzle = buildPuzzle(seedStringFor(state.day));
+            setMode('daily');
 
-            if (e.key.length === 1) {
-                e.preventDefault();
-                target.focus();
-                target.value += e.key;
-                try { target.setSelectionRange(target.value.length, target.value.length); } catch (_) { }
-            }
-        });
+            elStart.addEventListener('click', toggleRun);
+            showRanking();
+
+            // type anywhere into the active input (kept from the original)
+            document.addEventListener('keydown', function (e) {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                var active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+                if (active && active.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                var input = document.querySelector('#questions input:not([disabled])');
+                if (!input || input.offsetParent === null) {
+                    if (!elSeed.readOnly) input = elSeed; else return;
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    var p = input.closest('.question');
+                    if (p) {
+                        var b = p.querySelector('button');
+                        if (b) b.click();
+                    }
+                    return;
+                }
+                if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    input.focus();
+                    input.value = input.value.slice(0, -1);
+                    return;
+                }
+                if (e.key.length === 1) {
+                    e.preventDefault();
+                    input.focus();
+                    input.value += e.key;
+                    try { input.setSelectionRange(input.value.length, input.value.length); } catch (e2) { }
+                }
+            });
+        })();
     </script>
 </body>
 
