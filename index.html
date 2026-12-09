@@ -629,8 +629,8 @@
                 var a = 1 - Math.abs(Math.log(x / N)) / Math.log(4);
                 if (a < 0) a = 0;
                 if (a > 1) a = 1;
-                // 4 decimals: 49.9999% reads as 50.0% everywhere (bar + label agree)
-                return Math.round(a * 1e4) / 1e4;
+                // 3 decimals: the shown "50.0%" and the colour band always agree
+                return Math.round(a * 1000) / 1000;
             }
 
             function pointsOf(acc) {
@@ -739,6 +739,7 @@
                 for (var i = 0; i < total; i++) pattern += (i < rows.length) ? String(rows[i].grade) : '0';
                 return Object.freeze({
                     day: st.day,
+                    seed: st.seed || '',
                     mode: st.mode || 'daily',
                     durationSec: st.durationSec,
                     pattern: pattern,
@@ -753,7 +754,7 @@
             function buildShareText(r, name) {
                 var line = '';
                 for (var i = 0; i < r.pattern.length; i++) line += EMOJI[+r.pattern.charAt(i)];
-                return r.day + ' ' + (name || 'Player') + ' - ' + r.score.toFixed(2) +
+                return (r.seed || r.day) + ' ' + (name || 'Player') + ' - ' + r.score.toFixed(2) +
                     ' (' + formatClock(r.durationSec) + ')' + '\n' + line;
             }
 
@@ -837,6 +838,7 @@
             var state = {
                 day: todayStr(),
                 mode: 'daily',          // daily | test | practice
+                seedStr: '',
                 sci: false,
                 puzzle: [],
                 prng: null,
@@ -919,8 +921,7 @@
                 } else if (state.mode === 'test') {
                     elResult.textContent = 'Test · ' + CONFIG.questions + ' questions';
                 } else {
-                    var pz = buildPuzzle(seedStringFor(state.day));
-                    elResult.textContent = 'Daily ' + state.day + ' · ' + CONFIG.questions +
+                    var pz = buildPuzzle(seedStringFor(state.day));                    elResult.textContent = 'Daily ' + state.day + ' · ' + CONFIG.questions +
                         ' questions · ' + formatClock(rawTimeLimit(pz));
                 }            }
 
@@ -990,6 +991,7 @@
                         pseed = Math.random().toString(36).slice(2, 10);
                         elSeed.value = pseed;
                     }
+                    state.seedStr = pseed;
                     state.prng = rngFromSeed(pseed);
                     state.puzzle = [];
                     state.timeLimit = 0;
@@ -999,10 +1001,12 @@
                         tseed = Math.random().toString(36).slice(2, 10);
                         elSeed.value = tseed;
                     }
+                    state.seedStr = tseed;
                     state.puzzle = buildPuzzle(tseed);
                     state.timeLimit = rawTimeLimit(state.puzzle);   // always a multiple of 7
                 } else {
-                    state.puzzle = buildPuzzle(seedStringFor(state.day));
+                    state.seedStr = seedStringFor(state.day);
+                    state.puzzle = buildPuzzle(state.seedStr);
                     state.timeLimit = rawTimeLimit(state.puzzle);   // always a multiple of 7
                 }
 
@@ -1152,6 +1156,7 @@
 
                 var result = judge({
                     day: state.day,
+                    seed: state.seedStr,
                     mode: state.mode,
                     answers: state.answers,
                     durationSec: duration
@@ -1177,7 +1182,7 @@
                 });
 
                 clearNode(elResult);
-                elResult.textContent = 'Record ' + result.score.toFixed(2) + ' · ' + formatClock(duration);
+                elResult.textContent = 'Score ' + result.score.toFixed(2) + ' · ' + formatClock(duration);
 
                 renderShare(shareText, result);
                 showRanking();
@@ -1344,12 +1349,12 @@
                 check('200 rounds: score in [25,100]', badScore === 0, badScore + ' bad');
                 check('200 rounds: share has 10 emoji, no answers', badShare === 0, badShare + ' bad');
 
-                // 6. share text format
-                var fake = { day: '20261209', durationSec: 87, pattern: '4123041234', hits: 3, maxAttempts: 10, score: 79.31 };
+                // 6. share text format (seed + name)
+                var fake = { day: '20261209', seed: 'Daily20261209', durationSec: 87, pattern: '4123041234', hits: 3, maxAttempts: 10, score: 79.31 };
                 var st = buildShareText(fake, 'Alice');
                 var lines = st.split('\n');
-                check('share line 1 = date name score (sec)',
-                    lines[0] === '20261209 Alice - 79.31 (87s)', lines[0]);
+                check('share line 1 = seed name score (sec)',
+                    lines[0] === 'Daily20261209 Alice - 79.31 (87s)', lines[0]);
                 check('share line 2 = 10 emoji', lines.length === 2 && Array.from(lines[1]).length === 10);
 
                 // 7. scientific notation
